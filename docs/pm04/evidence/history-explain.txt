@@ -1,0 +1,17 @@
+ bench_last_seq
+----------------
+            282
+(1 row)
+
+                                                                        QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.27..12.44 rows=50 width=140) (actual time=0.098..0.155 rows=50 loops=1)
+   Buffers: shared hit=55
+   ->  Index Scan Backward using messages_dialog_seq_unique on messages  (cost=0.27..36.76 rows=150 width=140) (actual time=0.097..0.150 rows=50 loops=1)
+         Index Cond: ((dialog_id = 'e5b94e75-a73e-49fc-b40f-6ef8c6c70494'::uuid) AND (seq < 150))
+         Buffers: shared hit=55
+ Planning:
+   Buffers: shared hit=99
+ Planning Time: 0.750 ms
+ Execution Time: 0.231 ms
+(9 rows)

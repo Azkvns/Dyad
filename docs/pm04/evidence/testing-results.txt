@@ -1,0 +1,21 @@
+Vitest · pnpm test
+packages/contracts test:  Test Files  4 passed (4)
+packages/contracts test:       Tests  23 passed (23)
+apps/web test:  Test Files  9 passed (9)
+apps/web test:       Tests  25 passed (25)
+apps/api test:  Test Files  11 passed (11)
+apps/api test:       Tests  75 passed (75)
+
+Playwright · pnpm e2e
+  ✓   3 e2e/redesign.spec.ts:64:3 › layout 320: bounded panels, composer, long text and mobile back (1.5s)
+  ✓   4 e2e/redesign.spec.ts:64:3 › layout 375: bounded panels, composer, long text and mobile back (901ms)
+  ✓   5 e2e/redesign.spec.ts:64:3 › layout 390: bounded panels, composer, long text and mobile back (794ms)
+  ✓   6 e2e/redesign.spec.ts:64:3 › layout 768: bounded panels, composer, long text and mobile back (588ms)
+  ✓   7 e2e/redesign.spec.ts:64:3 › layout 1024: bounded panels, composer, long text and mobile back (567ms)
+  ✓   1 e2e/conversation.spec.ts:20:1 › two people exchange a live message (4.6s)
+  ✓   8 e2e/redesign.spec.ts:64:3 › layout 1440: bounded panels, composer, long text and mobile back (781ms)
+  ✓   2 e2e/recovery.spec.ts:10:1 › register, recover access and sign in with the new password (5.5s)
+  ✓   9 e2e/redesign.spec.ts:90:1 › drafts, modal focus, IME, history anchoring and live scroll (877ms)
+  ✓  10 e2e/redesign.spec.ts:134:1 › report and block failures recover; confirmation and app menu work (1.6s)
+  ✓  11 e2e/redesign.spec.ts:165:1 › auth at 320px: password reveal, server error and scroll in short viewport (497ms)
+  11 passed (9.3s)
