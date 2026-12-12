@@ -112,7 +112,7 @@ describe("dialogs", () => {
       expect(created.peer).not.toHaveProperty("online");
       const rows = await app.db.select().from(dialogs);
       expect(rows).toHaveLength(1);
-      expect(rows[0]?.userLow < rows[0]?.userHigh).toBe(true);
+      expect(rows[0] && rows[0].userLow < rows[0].userHigh).toBe(true);
       expect([rows[0]?.userLow, rows[0]?.userHigh].sort()).toEqual([alice.id, bob.id].sort());
       const cursors = await app.db.select().from(dialogCursors);
       expect(cursors).toHaveLength(2);

@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { AppDatabase } from "../src/db/client";
 
-export function sessionCookie(response: { headers: Record<string, string | string[] | undefined> }) {
+export function sessionCookie(response: { headers: Record<string, string | string[] | number | undefined> }) {
   const raw = response.headers["set-cookie"];
   const header = Array.isArray(raw) ? raw.join("\n") : String(raw ?? "");
   const match = /dyad_session=([^;]+)/.exec(header);

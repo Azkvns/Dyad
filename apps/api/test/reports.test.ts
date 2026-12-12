@@ -50,7 +50,7 @@ describe("reports", () => {
     return response.json() as { id: string; body: string };
   }
 
-  function report(cookie: string | undefined, payload: unknown) {
+  function report(cookie: string | undefined, payload: object) {
     return app.inject({
       method: "POST",
       url: "/api/reports",
