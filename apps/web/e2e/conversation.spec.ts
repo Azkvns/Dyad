@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 function username(prefix: string): string {
@@ -12,6 +13,7 @@ async function register(page: Page, name: string): Promise<void> {
   await page.getByLabel("Логин", { exact: true }).fill(name);
   await page.getByLabel("Пароль", { exact: true }).fill("password1");
   await page.getByRole("button", { name: "Зарегистрироваться" }).click();
+  await page.getByRole("button", { name: "Перейти к диалогам" }).click();
   await expect(page.getByRole("heading", { name: "Сообщения" })).toBeVisible();
 }
 
@@ -36,6 +38,8 @@ test("two people exchange a live message", async ({ browser }) => {
 
   await bobPage.getByRole("link", { name: new RegExp(aliceName) }).click();
   await expect(alicePage.getByRole("list", { name: "Сообщения" }).getByLabel("прочитано")).toBeVisible();
+  const screenshots = process.env.DYAD_E2E_SCREENSHOTS;
+  if (screenshots) await alicePage.screenshot({ path: join(screenshots, "conversation.png") });
 
   await alicePage.setViewportSize({ width: 390, height: 800 });
   await expect(alicePage.getByRole("link", { name: "Назад" })).toBeVisible();

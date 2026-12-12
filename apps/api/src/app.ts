@@ -34,7 +34,7 @@ export async function buildApp(options: {
     if (error instanceof HttpError) {
       return reply.status(error.statusCode).send(error.body);
     }
-    request.log.error({ err: error }, "unhandled error");
+    request.log.error({ errorType: error instanceof Error ? error.name : "unknown" }, "unhandled error");
     return reply.status(500).send({ error: "internal" });
   });
   await app.register(cookie);

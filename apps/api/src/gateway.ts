@@ -46,6 +46,7 @@ function sendError(ws: WebSocket, code: string, clientMsgId?: string): void {
 
 export function attachGateway(app: FastifyInstance, idleMs = IDLE_MS): void {
   const wss = new WebSocketServer({ noServer: true });
+  const auth = new AuthService(app.db);
 
   function arm(ws: WebSocket): void {
     const previous = timers.get(ws);
@@ -98,18 +99,19 @@ export function attachGateway(app: FastifyInstance, idleMs = IDLE_MS): void {
         sendError(ws, error.body.error, clientMsgId);
         return;
       }
-      app.log.error({ err: error }, "websocket frame failed");
+      app.log.error({ errorType: error instanceof Error ? error.name : "unknown" }, "websocket frame failed");
       sendError(ws, "internal", clientMsgId);
     }
   }
 
-  function accept(ws: WebSocket, userId: string | null): void {
+  function accept(ws: WebSocket, token: string | null, session: { id: string; userId: string } | null): void {
     ws.on("error", () => {});
-    if (!userId) {
+    if (!token || !session) {
       ws.close(4401);
       return;
     }
-    hub.attach(userId, ws);
+    const { userId } = session;
+    hub.attach(userId, ws, session.id);
     arm(ws);
     let chain = Promise.resolve();
     ws.on("message", (data) => {
@@ -117,6 +119,13 @@ export function attachGateway(app: FastifyInstance, idleMs = IDLE_MS): void {
       const text = frameText(data);
       chain = chain
         .then(async () => {
+          if (ws.readyState !== ws.OPEN) return;
+          if (!(await auth.readSession(token))) {
+            hub.detach(userId, ws);
+            ws.close(4401);
+            return;
+          }
+          if (ws.readyState !== ws.OPEN) return;
           if (text === null) {
             sendError(ws, "validation_error");
             return;
@@ -124,7 +133,8 @@ export function attachGateway(app: FastifyInstance, idleMs = IDLE_MS): void {
           await handleText(userId, ws, text);
         })
         .catch((error: unknown) => {
-          app.log.error({ err: error }, "websocket frame failed");
+          app.log.error({ errorType: error instanceof Error ? error.name : "unknown" }, "websocket frame failed");
+          ws.close(1011);
         });
     });
     ws.on("close", () => {
@@ -152,13 +162,14 @@ export function attachGateway(app: FastifyInstance, idleMs = IDLE_MS): void {
         return;
       }
       const token = cookieToken(request.headers.cookie);
-      const session = token ? await new AuthService(app.db).readSession(token) : null;
-      socket.removeListener("error", fail);
-      wss.handleUpgrade(request, socket, head, (ws) => {
-        accept(ws, session?.userId ?? null);
-      });
+      const upgrade = (session: { id: string; userId: string } | null) => {
+        socket.removeListener("error", fail);
+        wss.handleUpgrade(request, socket, head, (ws) => accept(ws, token, session));
+      };
+      if (token) await auth.acceptSocketSession(token, upgrade);
+      else upgrade(null);
     })().catch((error: unknown) => {
-      app.log.error({ err: error }, "websocket upgrade failed");
+      app.log.error({ errorType: error instanceof Error ? error.name : "unknown" }, "websocket upgrade failed");
       fail();
     });
   });

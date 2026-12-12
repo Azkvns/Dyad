@@ -4,13 +4,22 @@ import { createApi } from "./api";
 import { Mailbox } from "./mailbox";
 import { LoginRoute } from "./pages/login-page";
 import { RegisterRoute } from "./pages/register-page";
+import { RecoveryRoute } from "./pages/recovery-page";
 import { connectSocket } from "./socket";
 
 export function App() {
   const navigate = useNavigate();
   const location = useLocation();
   useEffect(() => {
-    const title = location.pathname === "/login" ? "Вход" : location.pathname === "/register" ? "Регистрация" : location.pathname === "/blocks" ? "Блокировки" : location.pathname === "/reports" ? "Жалобы" : "Сообщения";
+    const titles: Record<string, string> = {
+      "/login": "Вход",
+      "/register": "Регистрация",
+      "/recover": "Восстановление доступа",
+      "/recovery-code": "Код восстановления",
+      "/blocks": "Блокировки",
+      "/reports": "Жалобы",
+    };
+    const title = titles[location.pathname] ?? "Сообщения";
     document.title = `${title} — Dyad`;
   }, [location.pathname]);
   const navigateRef = useRef(navigate);
@@ -21,6 +30,8 @@ export function App() {
     <Routes>
       <Route path="/login" element={<LoginRoute api={api} />} />
       <Route path="/register" element={<RegisterRoute api={api} />} />
+      <Route path="/recover" element={<RecoveryRoute key="recover" api={api} />} />
+      <Route path="/recovery-code" element={<RecoveryRoute key="rotate" api={api} rotate />} />
       <Route path="/*" element={<Mailbox api={api} connect={connectSocket} />} />
     </Routes>
   );

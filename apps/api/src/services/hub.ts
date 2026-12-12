@@ -13,11 +13,13 @@ export type OutboundFrame = Extract<
 export type HubSocket = {
   readyState?: number;
   send?: (data: string) => void;
+  close?: (code: number) => void;
 };
 
 type HubLog = { error: (obj: unknown, msg?: string) => void };
 
 const sockets = new Map<string, Set<HubSocket>>();
+const socketSessions = new WeakMap<HubSocket, string>();
 const presenceSent = new Map<string, boolean>();
 let database: AppDatabase | null = null;
 let logger: HubLog | null = null;
@@ -110,7 +112,8 @@ async function fanoutCursor(dialogId: string, state: CursorState): Promise<void>
 }
 
 export const hub = {
-  attach(userId: string, socket: HubSocket): void {
+  attach(userId: string, socket: HubSocket, sessionId?: string): void {
+    if (sessionId) socketSessions.set(socket, sessionId);
     const before = sizeOf(userId);
     let set = sockets.get(userId);
     if (!set) {
@@ -133,6 +136,14 @@ export const hub = {
     if (set.size === 0) {
       sockets.delete(userId);
       schedule(() => notifyPresence(userId, false));
+    }
+  },
+  revokeSessions(userId: string, sessionIds: ReadonlySet<string>): void {
+    for (const socket of sockets.get(userId) ?? []) {
+      const sessionId = socketSessions.get(socket);
+      if (!sessionId || !sessionIds.has(sessionId)) continue;
+      hub.detach(userId, socket);
+      socket.close?.(4401);
     }
   },
   send(userId: string, frame: OutboundFrame): void {

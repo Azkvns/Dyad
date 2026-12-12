@@ -1,4 +1,8 @@
-export { registerBodySchema, loginBodySchema } from "./auth";
+export {
+  registerBodySchema, loginBodySchema, recoveryBodySchema, rotateRecoveryBodySchema,
+  recoveryCodeResponseSchema, registrationResponseSchema,
+} from "./auth";
+export type { RecoveryBody } from "./auth";
 export { blockBodySchema, blockListItemSchema, blockParamsSchema } from "./block";
 export type { BlockBody, BlockListItem, BlockParams } from "./block";
 export { cursorBodySchema, cursorStateSchema } from "./cursor";

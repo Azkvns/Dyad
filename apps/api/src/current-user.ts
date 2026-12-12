@@ -8,7 +8,7 @@ export function cookieToken(header: string | undefined): string | null {
   const pair = parts.find((part) => part.startsWith("dyad_session="));
   if (!pair) return null;
   const value = pair.slice("dyad_session=".length);
-  return value ? decodeURIComponent(value) : null;
+  return /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
 }
 
 export async function requireUser(app: FastifyInstance, request: FastifyRequest) {

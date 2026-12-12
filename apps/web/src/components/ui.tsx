@@ -43,8 +43,10 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   return <dialog ref={ref} className="modal" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}><header><h2 id={titleId}>{title}</h2><button className="icon-button ghost" type="button" onClick={onClose} aria-label="Закрыть">×</button></header>{children}</dialog>;
 }
 
-export function PasswordField({ value, onChange, autoComplete }: { value: string; onChange: (value: string) => void; autoComplete: string }) {
+export function PasswordField({ value, onChange, autoComplete, label = "Пароль" }: { value: string; onChange: (value: string) => void; autoComplete: string; label?: string }) {
   const [show, setShow] = useState(false);
   const id = useId();
-  return <div className="password-field"><label htmlFor={id}>Пароль</label><div className="password-control"><input id={id} value={value} onChange={event => onChange(event.target.value)} type={show ? "text" : "password"} autoComplete={autoComplete} /><button className="ghost" type="button" aria-pressed={show} aria-label={show ? "Скрыть пароль" : "Показать пароль"} onClick={() => setShow(!show)}>{show ? "Скрыть" : "Показать"}</button></div></div>;
+  const action = show ? "Скрыть" : "Показать";
+  const actionLabel = label === "Пароль" ? `${action} пароль` : `${action}: ${label}`;
+  return <div className="password-field"><label htmlFor={id}>{label}</label><div className="password-control"><input id={id} value={value} onChange={event => onChange(event.target.value)} type={show ? "text" : "password"} autoComplete={autoComplete} /><button className="ghost" type="button" aria-pressed={show} aria-label={actionLabel} onClick={() => setShow(!show)}>{action}</button></div></div>;
 }

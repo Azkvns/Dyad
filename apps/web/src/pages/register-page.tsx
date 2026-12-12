@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ApiError, type Api } from "../api";
 import { PasswordField } from "../components/ui";
 import { errorText } from "../format";
+import { RecoveryCodePanel } from "./recovery-page";
 
 export function RegisterPage({
   onSubmit,
@@ -40,9 +41,12 @@ export function RegisterPage({
 }
 
 export function RegisterRoute({ api }: { api: Api }) {
-  const navigate = useNavigate();
+  const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  if (recoveryCode) {
+    return <RecoveryCodePanel code={recoveryCode} title="Код восстановления" next="/dialogs" />;
+  }
   return (
     <RegisterPage
       error={error}
@@ -52,7 +56,7 @@ export function RegisterRoute({ api }: { api: Api }) {
         setPending(true);
         setError(null);
         void api.register(username, password).then(
-          () => navigate("/dialogs"),
+          (result) => setRecoveryCode(result.recoveryCode),
           (reason: unknown) => {
             setPending(false);
             setError(reason instanceof ApiError ? errorText(reason.status, reason.body) : "Не получилось выполнить запрос");

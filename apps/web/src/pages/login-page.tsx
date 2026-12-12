@@ -33,6 +33,7 @@ export function LoginPage({
         <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
         {error ? <p className="error" role="alert">{error}</p> : null}
         <button type="submit" disabled={pending}>Войти</button>
+        <Link to="/recover">Забыли пароль?</Link>
         <Link to="/register">Регистрация</Link>
       </form>
     </main>

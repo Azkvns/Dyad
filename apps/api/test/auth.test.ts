@@ -44,7 +44,8 @@ describe("auth", () => {
       payload: { username: "Alice", password: "password1" },
     });
     expect(registered.statusCode).toBe(201);
-    const created = registered.json();
+    const { recoveryCode, ...created } = registered.json();
+    expect(recoveryCode).toMatch(/^[A-Za-z0-9_-]{22}$/);
     expect(created).toEqual({ id: expect.any(String), username: "alice" });
     expect(JSON.parse(registered.body)).not.toHaveProperty("password");
     expect(JSON.parse(registered.body)).not.toHaveProperty("token");

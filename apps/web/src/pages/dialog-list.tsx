@@ -20,7 +20,7 @@ export function DialogList(props: DialogListProps) {
   const [creating, setCreating] = useState(false);
   useEffect(() => { if (!props.peerPending && !props.peerError && !props.peerUsername) setCreating(false); }, [props.peerPending, props.peerError, props.peerUsername]);
   return <div className="list-panel">
-    <header className="list-head"><strong className="brand">Dyad</strong><Disclosure label="Меню приложения"><Link to="/blocks">Блокировки</Link><Link to="/reports">Жалобы</Link><button className="danger ghost" type="button" onClick={props.onLogout}>Выход</button></Disclosure></header>
+    <header className="list-head"><strong className="brand">Dyad</strong><Disclosure label="Меню приложения"><Link to="/blocks">Блокировки</Link><Link to="/reports">Жалобы</Link><Link to="/recovery-code">Код восстановления</Link><button className="danger ghost" type="button" onClick={props.onLogout}>Выход</button></Disclosure></header>
     <div className="list-title"><h1>Сообщения</h1><button type="button" className="icon-button" aria-label="Новый диалог" title="Новый диалог" onClick={() => setCreating(true)}>＋</button></div>
     <div className="dialog-scroll">
       {props.loading ? <p className="empty" role="status">Загрузка диалогов…</p> : props.dialogs.length === 0 ? <div className="empty"><p>Диалогов пока нет</p><p className="quiet">Начните разговор по логину собеседника.</p><button className="secondary" onClick={() => setCreating(true)}>Новый диалог</button></div> : null}

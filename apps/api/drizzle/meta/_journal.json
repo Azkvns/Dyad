@@ -8,6 +8,13 @@
       "when": 1793299980945,
       "tag": "0000_common_warlock",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797096840879,
+      "tag": "0001_recovery_code",
+      "breakpoints": true
     }
   ]
 }

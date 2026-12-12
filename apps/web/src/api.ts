@@ -4,11 +4,14 @@ import {
   historyPageSchema,
   openDialogSchema,
   publicUserSchema,
+  recoveryCodeResponseSchema,
+  registrationResponseSchema,
   reportListItemSchema,
   type DialogListItem,
   type HistoryPage,
   type OpenDialog,
   type PublicUser,
+  type RecoveryBody,
   type ReportListItem,
   type ReportReason,
 } from "contracts";
@@ -26,8 +29,10 @@ export class ApiError extends Error {
 }
 
 export type Api = {
-  register(username: string, password: string): Promise<PublicUser>;
+  register(username: string, password: string): Promise<PublicUser & { recoveryCode: string }>;
   login(username: string, password: string): Promise<PublicUser>;
+  recover(body: RecoveryBody): Promise<{ recoveryCode: string }>;
+  rotateRecoveryCode(password: string): Promise<{ recoveryCode: string }>;
   logout(): Promise<void>;
   me(): Promise<PublicUser>;
   openDialog(username: string): Promise<OpenDialog>;
@@ -85,8 +90,10 @@ export function createApi(fetchImpl: typeof fetch, onUnauthorized: () => void): 
   }
 
   return {
-    register: (username, password) => send("/api/auth/register", { username, password }, publicUserSchema, false),
+    register: (username, password) => send("/api/auth/register", { username, password }, registrationResponseSchema, false),
     login: (username, password) => send("/api/auth/login", { username, password }, publicUserSchema, false),
+    recover: (body) => send("/api/auth/recover", body, recoveryCodeResponseSchema, false),
+    rotateRecoveryCode: (password) => send("/api/auth/recovery-code", { password }, recoveryCodeResponseSchema, false),
     logout: () => empty("/api/auth/logout", "POST"),
     me: () => read("/api/auth/me", publicUserSchema),
     openDialog: (username) => send("/api/dialogs", { username }, openDialogSchema, true),

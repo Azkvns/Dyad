@@ -33,6 +33,8 @@ export function fieldText(field: string, code: string): string {
   if (field === "username") return "В логине допустимы только строчные латинские буквы, цифры и знак _";
   if (field === "password" && code === "too_short") return "Пароль короче 8 символов";
   if (field === "password" && code === "too_long") return "Пароль длиннее 72 байт";
+  if (field === "passwordConfirmation") return "Пароли должны совпадать";
+  if (field === "recoveryCode") return "Введите код восстановления из 22 символов";
   if (field === "body" && code === "too_short") return "Введите текст";
   if (field === "body" && code === "too_long") return "Текст длиннее 2000 символов";
   if (code === "required") return "Заполните поле";
@@ -43,6 +45,8 @@ export function errorText(status: number, body: { error?: string; fields?: Recor
   const first = Object.entries(body.fields ?? {})[0];
   if (body.error === "validation_error" && first) return fieldText(first[0], first[1]);
   if (body.error === "invalid_credentials") return "Неверный логин или пароль";
+  if (body.error === "invalid_recovery") return "Неверный логин или код восстановления";
+  if (body.error === "recovery_rate_limited") return "Слишком много попыток. Попробуйте позже";
   if (body.error === "username_taken") return "Этот логин занят";
   if (body.error === "not_found") return "Пользователь не найден";
   if (body.error === "forbidden") return "Диалог недоступен";
